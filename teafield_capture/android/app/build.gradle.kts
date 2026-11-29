@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "com.example.teafield_capture"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = if (flutter.compileSdkVersion < 36) 36 else flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
