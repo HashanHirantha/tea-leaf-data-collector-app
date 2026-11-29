@@ -16,11 +16,34 @@ subprojects {
     project.layout.buildDirectory.value(newSubprojectBuildDir)
 }
 subprojects {
-    plugins.withId("com.android.library") {
+    if (project.name != "app") {
         afterEvaluate {
-            extensions.findByType(com.android.build.api.dsl.LibraryExtension::class.java)?.apply {
-                if ((compileSdk ?: 0) < 36) {
-                    compileSdk = 36
+            extensions.findByName("android")?.let { ext ->
+                try {
+                    val rawSdk = (
+                        ext.javaClass.methods.firstOrNull {
+                            it.name == "getCompileSdkVersion" && it.parameterCount == 0
+                        }?.invoke(ext)
+                            ?: ext.javaClass.methods.firstOrNull {
+                                it.name == "getCompileSdk" && it.parameterCount == 0
+                            }?.invoke(ext)
+                        )?.toString() ?: ""
+                    val sdkNum = rawSdk.removePrefix("android-").toIntOrNull() ?: 0
+                    if (sdkNum < 36) {
+                        val legacySetter = ext.javaClass.methods.firstOrNull {
+                            it.name == "compileSdkVersion" &&
+                                it.parameterCount == 1 &&
+                                it.parameterTypes[0] == Int::class.javaPrimitiveType
+                        }
+                        if (legacySetter != null) {
+                            legacySetter.invoke(ext, 36)
+                        } else {
+                            ext.javaClass.methods.firstOrNull {
+                                it.name == "setCompileSdk" && it.parameterCount == 1
+                            }?.invoke(ext, 36)
+                        }
+                    }
+                } catch (_: Exception) {
                 }
             }
         }
