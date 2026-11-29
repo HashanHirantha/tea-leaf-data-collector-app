@@ -48,13 +48,15 @@ jobs:
                   maven { url = "https://maven-central.storage-download.googleapis.com/maven2/" }
                   maven { url = "https://maven-central-eu.storage-download.googleapis.com/maven2/" }
               }
+              if (settings.settingsDir.name == "gradle") {
+                  settings.dependencyResolutionManagement.repositories {
+                      maven { url = "https://maven-central.storage-download.googleapis.com/maven2/" }
+                      maven { url = "https://maven-central-eu.storage-download.googleapis.com/maven2/" }
+                  }
+              }
           }
           allprojects { p ->
               p.buildscript.repositories {
-                  maven { url = "https://maven-central.storage-download.googleapis.com/maven2/" }
-                  maven { url = "https://maven-central-eu.storage-download.googleapis.com/maven2/" }
-              }
-              p.repositories {
                   maven { url = "https://maven-central.storage-download.googleapis.com/maven2/" }
                   maven { url = "https://maven-central-eu.storage-download.googleapis.com/maven2/" }
               }
