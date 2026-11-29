@@ -1,0 +1,20 @@
+{
+  "name": "teafield-capture-backend",
+  "version": "1.0.0",
+  "description": "Backend API, SQLite persistence, and Research ZIP/CSV merge engine for TeaField Capture",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "seed": "node src/scripts/seed.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "adm-zip": "^0.5.16",
+    "archiver": "^7.0.1",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "multer": "^2.0.0"
+  }
+}
