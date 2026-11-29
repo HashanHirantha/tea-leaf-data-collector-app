@@ -8,7 +8,9 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "seed": "node src/scripts/seed.js",
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/services.test.js",
+    "test:http": "node --test test/api.test.js",
+    "test:all": "node --test test/*.test.js"
   },
   "dependencies": {
     "adm-zip": "^0.5.16",

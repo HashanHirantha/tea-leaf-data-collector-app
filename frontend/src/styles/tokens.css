@@ -1,0 +1,84 @@
+:root {
+  /* Ceylon Botanical Research Palette */
+  --bg-canvas: #f4f7f2;
+  --bg-surface: #ffffff;
+  --bg-surface-muted: #edf2eb;
+  --bg-sidebar: #142c1d;
+  --bg-sidebar-hover: #1e3f2b;
+  --bg-sidebar-active: #275338;
+  --bg-dark-inspector: #0e1410;
+
+  --text-primary: #17211a;
+  --text-secondary: #49594e;
+  --text-muted: #708275;
+  --text-on-dark: #eef5ef;
+  --text-on-dark-muted: #9eb7a6;
+
+  --brand-primary: #2e7d32;
+  --brand-primary-hover: #256428;
+  --brand-primary-soft: #e1f3e2;
+  --brand-accent: #0f766e;
+
+  --status-green-bg: #dcfce7;
+  --status-green-fg: #166534;
+  --status-amber-bg: #fef3c7;
+  --status-amber-fg: #92400e;
+  --status-red-bg: #fee2e2;
+  --status-red-fg: #991b1b;
+  --status-blue-bg: #e0f2fe;
+  --status-blue-fg: #075985;
+  --status-purple-bg: #f3e8ff;
+  --status-purple-fg: #6b21a8;
+  --status-slate-bg: #e2e8f0;
+  --status-slate-fg: #334155;
+  --status-orange-bg: #ffedd5;
+  --status-orange-fg: #9a3412;
+
+  --border-subtle: #d8e2d7;
+  --border-strong: #bcc9bb;
+
+  --shadow-sm: 0 1px 2px rgba(20, 44, 29, 0.05);
+  --shadow-md: 0 4px 12px rgba(20, 44, 29, 0.08);
+  --shadow-lg: 0 14px 36px rgba(14, 20, 16, 0.22);
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  --font-sans: 'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}

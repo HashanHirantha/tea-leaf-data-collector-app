@@ -117,3 +117,10 @@ __pycache__/
 .venv/
 venv/
 .ipynb_checkpoints/
+
+
+# ── Web Backend & Frontend (Node.js / Vite / Local Storage) ──────────────────
+node_modules/
+backend/storage/
+frontend/dist/
+frontend/.vite/
