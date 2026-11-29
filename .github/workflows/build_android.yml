@@ -34,6 +34,33 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Set up Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Configure Gradle Maven Central mirror (avoid 429 rate limits)
+        shell: bash
+        run: |
+          GRADLE_DIR="${GRADLE_USER_HOME:-$HOME/.gradle}"
+          mkdir -p "$GRADLE_DIR/init.d"
+          cat << 'EOF' > "$GRADLE_DIR/init.d/maven-mirror.gradle"
+          beforeSettings { settings ->
+              settings.pluginManagement.repositories {
+                  maven { url = "https://maven-central.storage-download.googleapis.com/maven2/" }
+                  maven { url = "https://maven-central-eu.storage-download.googleapis.com/maven2/" }
+              }
+          }
+          allprojects { p ->
+              p.buildscript.repositories {
+                  maven { url = "https://maven-central.storage-download.googleapis.com/maven2/" }
+                  maven { url = "https://maven-central-eu.storage-download.googleapis.com/maven2/" }
+              }
+              p.repositories {
+                  maven { url = "https://maven-central.storage-download.googleapis.com/maven2/" }
+                  maven { url = "https://maven-central-eu.storage-download.googleapis.com/maven2/" }
+              }
+          }
+          EOF
+
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
