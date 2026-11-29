@@ -43,22 +43,84 @@ jobs:
           GRADLE_DIR="${GRADLE_USER_HOME:-$HOME/.gradle}"
           mkdir -p "$GRADLE_DIR/init.d"
           cat << 'EOF' > "$GRADLE_DIR/init.d/maven-mirror.gradle"
-          beforeSettings { settings ->
-              settings.pluginManagement.repositories {
-                  maven { url = "https://maven-central.storage-download.googleapis.com/maven2/" }
-                  maven { url = "https://maven-central-eu.storage-download.googleapis.com/maven2/" }
+          import org.gradle.api.artifacts.repositories.MavenArtifactRepository
+          import org.gradle.api.initialization.resolve.RepositoriesMode
+
+          final String GCS_MAVEN_CENTRAL = "https://maven-central.storage-download.googleapis.com/maven2/"
+          final Set<String> strictRootDirs = new HashSet<>()
+
+          boolean isMavenCentralUrl(Object urlObj) {
+              if (urlObj == null) {
+                  return false
               }
-              if (settings.settingsDir.name == "gradle") {
-                  settings.dependencyResolutionManagement.repositories {
-                      maven { url = "https://maven-central.storage-download.googleapis.com/maven2/" }
-                      maven { url = "https://maven-central-eu.storage-download.googleapis.com/maven2/" }
+              String u = urlObj.toString()
+              return u.startsWith("https://repo.maven.apache.org/maven2") ||
+                     u.startsWith("http://repo.maven.apache.org/maven2") ||
+                     u.startsWith("https://repo1.maven.org/maven2") ||
+                     u.startsWith("http://repo1.maven.org/maven2")
+          }
+
+          void hookMavenCentralMirror(Object repos, String mirrorUrl) {
+              repos.all { repo ->
+                  if (repo instanceof MavenArtifactRepository && isMavenCentralUrl(repo.url)) {
+                      repo.url = URI.create(mirrorUrl)
                   }
               }
           }
+
+          beforeSettings { settings ->
+              hookMavenCentralMirror(settings.pluginManagement.repositories, GCS_MAVEN_CENTRAL)
+          }
+
+          settingsEvaluated { settings ->
+              def drm = settings.dependencyResolutionManagement
+              hookMavenCentralMirror(drm.repositories, GCS_MAVEN_CENTRAL)
+              if (drm.repositoriesMode.get() != RepositoriesMode.PREFER_PROJECT) {
+                  String rootDir = settings.rootProject?.projectDir?.absolutePath
+                  if (rootDir != null) {
+                      strictRootDirs.add(rootDir)
+                  }
+              }
+
+              def pmRepos = settings.pluginManagement.repositories
+              boolean hasMirror = pmRepos.any { repo ->
+                  repo instanceof MavenArtifactRepository &&
+                  repo.url?.toString()?.contains("maven-central.storage-download.googleapis.com")
+              }
+              if (!hasMirror && !pmRepos.isEmpty()) {
+                  boolean hadGoogle = pmRepos.any { it.name == "Google" }
+                  boolean hadPortal = pmRepos.any { it.name == "Gradle Central Plugin Repository" }
+                  boolean hadMavenLocal = pmRepos.any { it.name == "MavenLocal" }
+                  List<URI> otherMavenUrls = pmRepos.findAll { repo ->
+                      repo instanceof MavenArtifactRepository &&
+                      !(repo.name in ["Google", "MavenRepo", "Gradle Central Plugin Repository", "MavenLocal"])
+                  }.collect { it.url }
+
+                  pmRepos.clear()
+                  pmRepos.maven {
+                      name = "GcsMavenCentralMirror"
+                      url = URI.create(GCS_MAVEN_CENTRAL)
+                  }
+                  if (hadGoogle) {
+                      pmRepos.google()
+                  }
+                  if (hadMavenLocal) {
+                      pmRepos.mavenLocal()
+                  }
+                  otherMavenUrls.each { u ->
+                      pmRepos.maven { url = u }
+                  }
+                  if (hadPortal) {
+                      pmRepos.gradlePluginPortal()
+                  }
+              }
+          }
+
           allprojects { p ->
-              p.buildscript.repositories {
-                  maven { url = "https://maven-central.storage-download.googleapis.com/maven2/" }
-                  maven { url = "https://maven-central-eu.storage-download.googleapis.com/maven2/" }
+              hookMavenCentralMirror(p.buildscript.repositories, GCS_MAVEN_CENTRAL)
+              String rootDir = p.rootProject?.projectDir?.absolutePath
+              if (rootDir == null || !strictRootDirs.contains(rootDir)) {
+                  hookMavenCentralMirror(p.repositories, GCS_MAVEN_CENTRAL)
               }
           }
           EOF
