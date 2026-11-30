@@ -1,0 +1,24 @@
+# Web-only Docker build context: exclude mobile Flutter app, CI, AI docs, and local artifacts
+.git
+.gitignore
+.github
+.AI
+teafield_capture
+
+**/node_modules
+backend/storage
+frontend/dist
+frontend/.vite
+
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.log
+*.zip
+*.apk
+*.ipa
+.DS_Store
+Thumbs.db
